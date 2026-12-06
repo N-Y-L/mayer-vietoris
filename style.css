@@ -1,0 +1,35 @@
+html { color-scheme: light; background: white; color: black; }
+body { max-width: 1100px; margin: 18px 24px; font: 18px/1.4 "Times New Roman", Times, serif; }
+a { color: #0000ee; }
+a:visited { color: #551a8b; }
+h1 { margin: .65em 0 .3em; font-size: 2em; line-height: 1.15; }
+h2 { margin: .85em 0 .3em; font-size: 1.5em; }
+p { margin: .45em 0; }
+label, button, select { vertical-align: middle; }
+button, select { font: 15px Arial, sans-serif; padding: 3px 7px; }
+button, select, summary { cursor: pointer; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin: .5em 0; }
+.help, figcaption, footer { font-size: .9em; }
+.inputs { display: grid; max-width: 850px; grid-template-columns: 1fr 1fr; gap: .8em; }
+.inputs label { font-style: italic; }
+textarea { display: block; box-sizing: border-box; width: 100%; margin: .2em 0; font: 14px/1.4 monospace; padding: 5px; resize: vertical; }
+#latex { max-width: 850px; }
+summary { font-weight: bold; }
+details { margin: .7em 0; }
+#status:empty, #image-status:empty { display: none; }
+.error { color: #8b1212; }
+.formula { padding: 2px 0; overflow-x: auto; }
+.formula mjx-container[display="true"] { text-align: left !important; margin: .45em 0 !important; }
+figure { margin: .4em 0; }
+#drawing { width: min(100%, 400px); height: auto; display: block; }
+.u { color: #194e82; } .v { color: #96491f; } .w { color: #306b45; }
+footer { border-top: 1px solid #aaa; margin-top: 1.5em; padding-top: .7em; }
+@media(max-width:600px) { body { margin: 15px 18px; font-size: 17px; } h1 { font-size: 1.7em; } .inputs { grid-template-columns: 1fr; gap: .15em; } }
+@media print {
+  @page { margin: 16mm; }
+  body { margin: 0; font-size: 12pt; }
+  nav, main > :not(#result), footer, #result > :not(#paper) { display: none; }
+  #paper::before { content: "Mayer–Vietoris sequence"; display: block; font-size: 18pt; font-weight: bold; }
+  .formula { break-inside: avoid; overflow: visible; }
+  .formula svg { max-width: 100%; }
+}

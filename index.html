@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compute a real Mayer–Vietoris sequence from two simplicial complexes. Download the typeset sequence or copy its LaTeX.">
+<title>Mayer–Vietoris calculator</title>
+<link rel="stylesheet" href="style.css">
+<script>window.MathJax = {startup:{typeset:false}, svg:{fontCache:"none"}, options:{enableMenu:false}};</script>
+<script defer src="vendor/tex-svg.js"></script>
+<script defer src="mv.js"></script>
+<script defer src="export.js"></script>
+<script defer src="image.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<nav aria-label="Sections"><a href="#cover">Cover</a> · <a href="#result">Result</a> · <a href="#source">LaTeX</a> · <a href="https://github.com/N-Y-L/mayer-vietoris">Repository</a></nav>
+<main>
+<h1>Mayer–Vietoris calculator</h1>
+<p>Choose a space or enter two triangulated pieces to compute their exact sequence over ℝ.</p>
+<section id="cover">
+<h2>Cover</h2>
+<label for="example">Example</label>
+<select id="example">
+<option value="s1">Circle (S¹)</option>
+<option value="s2">Sphere (S²)</option>
+<option selected value="s3">3-sphere (S³)</option>
+<option value="disk">Disk (D²)</option>
+<option value="custom">Custom cover</option>
+</select>
+<p class="help" id="input-help">List each piece’s maximal simplices by vertex number. Shared labels determine the overlap. All faces are included automatically.</p>
+<div class="inputs"><label>U<textarea id="u" rows="2" aria-describedby="input-help" spellcheck="false"></textarea></label><label>V<textarea id="v" rows="2" aria-describedby="input-help" spellcheck="false"></textarea></label></div>
+<div class="controls"><button id="compile" type="button">Compute</button> <label><input id="matrices" type="checkbox"> Include map matrices and bases</label></div>
+<p id="status" aria-live="polite"></p>
+<details id="coverDetails"><summary>View triangulation</summary><figure><svg id="drawing" viewBox="0 0 400 220" role="img" aria-label="Projection of the vertices, edges, and triangles of the cover"></svg><figcaption><span class="u">U only</span> · <span class="v">V only</span> · <span class="w">Overlap</span> · <span id="caption"></span></figcaption></figure></details>
+</section>
+<section id="result"><h2>Result</h2>
+<div id="paper"></div>
+<div class="controls"><button id="png" disabled>Download PNG</button> <button id="print" disabled>Print / Save PDF</button></div>
+<p id="image-status" role="status"></p></section>
+<section id="source"><h2>LaTeX source</h2>
+<div class="controls"><button id="copy" disabled>Copy LaTeX</button> <button id="download" disabled>Download .tex</button> <span id="copy-status" role="status"></span></div>
+<p class="help">Paste into a document using <code>amsmath</code> and <code>amssymb</code>. The .tex download includes the preamble.</p>
+<textarea id="latex" aria-label="LaTeX source" rows="6" readonly spellcheck="false"></textarea>
+</section>
+<details id="method"><summary>Method and limits</summary>
+<p>The input defines finite simplicial complexes U and V with the same vertex labels on common faces. We orient each simplex by increasing vertex label and reduce its coboundary matrices over ℚ exactly. Extending scalars to ℝ gives the displayed real cohomology groups and maps.</p>
+<p>For W = U ∩ V, the map r restricts a class to both pieces. The map s takes the difference of their restrictions to W. To compute δ on a cocycle of W, extend it by zero to a cochain on U, take its coboundary, and glue that to zero on V.</p>
+<p>For a triangulated smooth manifold, the de Rham theorem identifies the computed groups with de Rham cohomology. The optional representatives are simplicial cocycles. Each piece may have up to 450 nonempty simplices including faces, with at most eight distinct integer vertices per simplex. An empty piece is <code>[]</code>.</p></details>
+</main>
+<footer><a href="LICENSE">MIT license</a> · Typeset with <a href="https://www.mathjax.org/">MathJax</a></footer>
+</body></html>
