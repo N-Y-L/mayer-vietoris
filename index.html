@@ -5,32 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compute the Mayer–Vietoris sequence over the real numbers from two simplicial complexes. Download the typeset sequence or copy its LaTeX.">
 <title>Mayer–Vietoris calculator</title>
-<link rel="stylesheet" href="style.css?v=54044e6214">
+<link rel="stylesheet" href="style.css?v=de7d521001">
 <script>window.MathJax = {startup:{typeset:false}, svg:{fontCache:"none"}, options:{enableMenu:false}};</script>
 <script defer src="mv.js"></script>
 <script defer src="catalog.js?v=04fe10ce75"></script>
 <script defer src="export.js"></script>
 <script defer src="image.js"></script>
-<script defer src="app.js?v=737df2168c"></script>
+<script defer src="app.js?v=34075c71b5"></script>
 <script defer src="vendor/tex-svg.js"></script>
 </head>
 <body>
 <nav aria-label="Sections"><a href="#cover">Cover</a> · <a href="#result">Result</a> · <a href="#source">LaTeX</a> · <a href="https://github.com/N-Y-L/mayer-vietoris">Repository</a></nav>
 <main>
+<header>
 <h1>Mayer–Vietoris calculator</h1>
 <p>Choose a space, review its cover, and compute the Mayer–Vietoris sequence over ℝ.</p>
+</header>
 <section id="cover">
 <h2>Cover</h2>
-<div class="controls">
-<label for="chi">Euler characteristic χ</label>
-<select id="chi" aria-describedby="filter-note"><option value="">All</option></select>
-<label for="example">Shape</label><select id="example"><option value="">Loading shapes…</option></select>
+<div class="selectors">
+<label>Euler characteristic χ
+<select id="chi" aria-describedby="filter-note"><option value="">All</option></select></label>
+<label>Shape
+<select id="example"><option value="">Loading shapes…</option></select></label>
 </div>
 <noscript><p>Enable JavaScript to load the shapes and compute the sequence.</p></noscript>
 <p class="help" id="filter-note" aria-live="polite"></p>
 <p id="cover-note"></p>
-<p class="help" id="input-help">List each piece’s maximal simplices by vertex number. Shared labels determine the overlap. All faces are included automatically.</p>
-<div class="inputs"><label>U<textarea id="u" rows="2" aria-describedby="input-help" spellcheck="false"></textarea></label><label>V<textarea id="v" rows="2" aria-describedby="input-help" spellcheck="false"></textarea></label></div>
+<p class="help" id="input-help">Enter maximal simplices for each piece. Shared vertex numbers determine the overlap.</p>
+<div class="inputs"><label>U<textarea id="u" rows="3" aria-describedby="input-help" spellcheck="false"></textarea></label><label>V<textarea id="v" rows="3" aria-describedby="input-help" spellcheck="false"></textarea></label></div>
 <div class="controls"><button id="compile" type="button">Compute</button> <label><input id="matrices" type="checkbox"> Include map matrices and bases</label></div>
 <p id="status" aria-live="polite"></p>
 <details id="coverDetails"><summary>View triangulation</summary><figure><svg id="drawing" viewBox="0 0 400 220" role="img" aria-label="Projection of the vertices, edges, and triangles of the cover"></svg><figcaption><span class="u">U only</span> · <span class="v">V only</span> · <span class="w">Overlap</span> · <span id="caption"></span></figcaption></figure></details>
@@ -39,8 +42,8 @@
 <div id="paper"></div>
 <div class="controls"><button id="png" disabled>Download PNG</button> <button id="print" disabled>Print / Save PDF</button></div>
 <p id="image-status" role="status"></p></section>
-<section id="source"><h2>LaTeX source</h2>
-<div class="controls"><button id="copy" disabled>Copy LaTeX</button> <button id="download" disabled>Download .tex</button> <span id="copy-status" role="status"></span></div>
+<section id="source"><div class="section-heading"><h2>LaTeX source</h2>
+<div class="controls"><button id="copy" disabled>Copy LaTeX</button> <button id="download" disabled>Download .tex</button> <span id="copy-status" role="status"></span></div></div>
 <p class="help">Paste into a document using <code>amsmath</code> and <code>amssymb</code>. The .tex download includes the preamble.</p>
 <textarea id="latex" aria-label="LaTeX source" rows="6" readonly spellcheck="false"></textarea>
 </section>

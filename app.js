@@ -127,6 +127,7 @@ function selectCover() {
     input.value = values[i];
   });
   byId("compile").disabled = !id;
+  byId("filter-note").hidden = Boolean(id);
   byId("cover-note").textContent = shape ? shape.coverNote : "";
   clearOutput();
 }
