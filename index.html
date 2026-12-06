@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compute the Mayer–Vietoris sequence over the real numbers from two simplicial complexes. Download the typeset sequence or copy its LaTeX.">
 <title>Mayer–Vietoris calculator</title>
-<link rel="stylesheet" href="style.css?v=de7d521001">
+<link rel="stylesheet" href="style.css?v=2b52d742ce">
 <script>window.MathJax = {startup:{typeset:false}, svg:{fontCache:"none"}, options:{enableMenu:false}};</script>
 <script defer src="mv.js"></script>
 <script defer src="catalog.js?v=04fe10ce75"></script>
-<script defer src="export.js"></script>
+<script defer src="export.js?v=c1f5dcae9d"></script>
 <script defer src="image.js"></script>
-<script defer src="app.js?v=34075c71b5"></script>
+<script defer src="app.js?v=6cb8bc595d"></script>
 <script defer src="vendor/tex-svg.js"></script>
 </head>
 <body>
@@ -38,7 +38,10 @@
 <p id="status" aria-live="polite"></p>
 <details id="coverDetails"><summary>View triangulation</summary><figure><svg id="drawing" viewBox="0 0 400 220" role="img" aria-label="Projection of the vertices, edges, and triangles of the cover"></svg><figcaption><span class="u">U only</span> · <span class="v">V only</span> · <span class="w">Overlap</span> · <span id="caption"></span></figcaption></figure></details>
 </section>
-<section id="result"><h2>Result</h2>
+<section id="result"><div class="result-heading"><h2>Result</h2>
+<label for="degree">Degree <i>p</i></label><input id="degree" type="text" inputmode="numeric" size="5" placeholder="All" autocomplete="off" spellcheck="false" aria-describedby="degree-error">
+</div>
+<p id="degree-error" class="error" aria-live="polite"></p>
 <div id="paper"></div>
 <div class="controls"><button id="png" disabled>Download PNG</button> <button id="print" disabled>Print / Save PDF</button></div>
 <p id="image-status" role="status"></p></section>

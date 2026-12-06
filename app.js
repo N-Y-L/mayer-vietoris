@@ -8,19 +8,32 @@ const scriptsLoaded = new Promise(resolve => {
 let customDraft = null;
 let result = null;
 let version = 0;
-const options = () => ({...examples[byId("example").value], matrices: byId("matrices").checked});
+function selectedDegree() {
+  const value = byId("degree").value.trim();
+  if (value === "" || value === "p") return null;
+  const n = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(n)) {
+    throw Error("Enter a nonnegative whole number, or leave the field blank for all degrees.");
+  }
+  return n;
+}
+const options = () => ({...examples[byId("example").value], matrices: byId("matrices").checked, degree: selectedDegree()});
 
-function clearOutput(message = "") {
+function clearPresentation(message = "") {
   version++;
-  result = null;
   byId("paper").replaceChildren();
-  byId("drawing").replaceChildren();
-  byId("coverDetails").hidden = true;
   byId("latex").value = "";
   byId("status").className = "";
   byId("status").textContent = message;
   byId("image-status").textContent = byId("copy-status").textContent = "";
   for (const id of ["copy", "download", "png", "print"]) byId(id).disabled = true;
+}
+
+function clearOutput(message = "") {
+  result = null;
+  byId("drawing").replaceChildren();
+  byId("coverDetails").hidden = true;
+  clearPresentation(message);
 }
 
 function drawCover({X, A, B}) {
@@ -60,17 +73,40 @@ function drawCover({X, A, B}) {
   byId("coverDetails").hidden = false;
 }
 
-async function compile() {
+function compile() {
   clearOutput("Computing…");
+  try {
+    result = compute(byId("u").value, byId("v").value);
+    drawCover(result);
+  } catch (error) {
+    byId("status").className = "error";
+    byId("status").textContent = error.message;
+    return;
+  }
+  return renderSelection();
+}
+
+async function renderSelection() {
+  const computed = result;
+  const degreeInput = byId("degree");
+  let opts;
+  try {
+    opts = options();
+    degreeInput.removeAttribute("aria-invalid");
+    byId("degree-error").textContent = "";
+  } catch (error) {
+    degreeInput.setAttribute("aria-invalid", "true");
+    byId("degree-error").textContent = error.message;
+    if (computed) clearPresentation();
+    return;
+  }
+  if (!computed) return;
+  clearPresentation();
   const revision = version;
   try {
-    const computed = compute(byId("u").value, byId("v").value);
-    const opts = options();
     // Keep source available even if the browser's equation renderer fails.
     byId("latex").value = MVExport.fragment(computed, opts);
-    result = computed;
     byId("copy").disabled = byId("download").disabled = false;
-    drawCover(computed);
     await scriptsLoaded;
     if (!window.MathJax?.startup?.promise) throw Error("Could not load the equation renderer. The LaTeX source is available below.");
     await MathJax.startup.promise;
@@ -139,7 +175,8 @@ for (const chi of characteristics.sort((a, b) => a - b)) {
 byId("chi").onchange = filterShapes;
 byId("example").onchange = selectCover;
 byId("compile").onclick = compile;
-byId("matrices").onchange = () => { if (result) compile(); };
+byId("degree").oninput = renderSelection;
+byId("matrices").onchange = renderSelection;
 for (const id of ["u","v"]) byId(id).oninput = () => {
   byId("example").value = "custom";
   byId("cover-note").textContent = "";

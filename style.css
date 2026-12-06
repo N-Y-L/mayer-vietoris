@@ -19,6 +19,11 @@ button, select, summary { cursor: pointer; }
 textarea { display: block; box-sizing: border-box; width: 100%; margin: .2em 0; font: 14px/1.4 monospace; padding: 5px; resize: vertical; }
 #cover, #result, #source { min-width: 0; }
 #source { border-top: 1px solid #aaa; margin-top: 1em; padding-top: .7em; }
+.result-heading { display: flex; align-items: baseline; gap: .45em; margin: 1.275em 0 .45em; }
+.result-heading h2 { margin: 0 auto 0 0; }
+.result-heading label { font-size: .9em; }
+#degree { font: 15px Arial, sans-serif; padding: 3px 5px; }
+#degree-error:empty { display: none; }
 .section-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .25em 1em; }
 .section-heading h2, .section-heading .controls { margin: 0; }
 #cover-note:empty, #filter-note[hidden] { display: none; }

@@ -183,3 +183,40 @@ test("χ = 4 gives two sphere components and an empty overlap", () => {
   assert.equal(I.groups.flat().length, 0);
   assert.deepEqual(rows.map(row => row.dims), [[2,1,1,0], [0,0,0,0], [2,1,1,0]]);
 });
+
+const output = require("./export.js");
+
+test("blank degree keeps the full sequence; a chosen degree gives just its group", () => {
+  const preset = catalog.torus;
+  const result = compute(...preset.pieces.map(piece => JSON.stringify(piece)));
+  const full = output.fragment(result, preset);
+  assert.equal(output.fragment(result, {...preset, degree: null}), full);
+  assert.match(full, /\\begin\{cases\}/);
+
+  for (const [degree, group] of [[0, "\\mathbb{R}"], [1, "\\mathbb{R}^{2}"], [2, "\\mathbb{R}"],
+    [3, "0"], [Number.MAX_SAFE_INTEGER, "0"]]) {
+    const options = {...preset, degree};
+    const blocks = output.blocks(result, options);
+    const summary = blocks.find(b => b.kind === "math" && b.tex.includes("\\mathrm{dR}"));
+    assert.ok(summary, "missing de Rham result for degree " + degree);
+    assert.equal(summary.tex.replace(/\s/g, ""), "H^{" + degree + "}_{\\mathrm{dR}}(T^2)\\cong" + group);
+    assert.ok(output.fragment(result, options).includes(summary.tex));
+    assert.ok(output.document(result, options).includes(summary.tex));
+    assert.ok(!output.fragment(result, options).includes("\\begin{cases}"));
+  }
+});
+
+test("degree selection keeps the incoming connecting map and its matrix", () => {
+  const result = compute(...catalog.s3.pieces.map(piece => JSON.stringify(piece)));
+  const segment = output.fragment(result, {degree: 3});
+  assert.ok(segment.includes("\\delta^{2}"));
+  assert.ok(segment.includes("r^{3}"));
+  assert.ok(!segment.includes("r^{0}"));
+  assert.ok(!segment.includes("\\begin{pmatrix}"));
+  const matrices = output.fragment(result, {degree: 3, matrices: true});
+  assert.match(matrices, /\\delta\^\{2\}\s*=\s*\\begin\{pmatrix\}\s*-?1\s*\\end\{pmatrix\}/);
+  assert.ok(!matrices.includes("r^{0}="));
+  const zero = output.fragment(result, {degree: 0});
+  assert.ok(zero.includes("r^{0}"));
+  assert.ok(!zero.includes("H^{-1}") && !zero.includes("r^{3}"));
+});

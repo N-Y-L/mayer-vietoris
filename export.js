@@ -9,19 +9,46 @@ const MVExport = (() => {
   const arrow = (i, k) => "\\xrightarrow{" + arrows[i] + "^{" + k + "}}";
   const term = (value, label) => "\\underbrace{" + value + "}_{" + label + "}";
 
-  function sequence(rows) {
-    return rows.map(({dims: [x, u, v, w]}, k) => {
-      const h = "H^{" + k + "}";
-      const first = term(space(x), h + "(X)");
-      const middle = term(space(u) + "\\oplus " + space(v), h + "(U)\\oplus " + h + "(V)");
-      const last = term(space(w), h + "(W)");
-      const end = k === rows.length - 1 ? "\\longrightarrow 0" : arrow(2, k) + "{}";
-      return [k === 0 ? "0\\longrightarrow" : "", first, arrow(0, k), middle, arrow(1, k), last, end].join(" ").trim();
-    });
+  function terms([x, u, v, w], k) {
+    const h = "H^{" + k + "}";
+    return [
+      term(space(x), h + "(X)"),
+      term(space(u) + "\\oplus " + space(v), h + "(U)\\oplus " + h + "(V)"),
+      term(space(w), h + "(W)")
+    ];
   }
 
-  function summary(rows, spaceTex) {
-    const lhs = spaceTex ? "H^{p}_{\\mathrm{dR}}(" + spaceTex + ")" : "H^p(X;" + R + ")";
+  function degreeRow(dims, k, begin, end) {
+    const [first, middle, last] = terms(dims, k);
+    return [begin, first, arrow(0, k), middle, arrow(1, k), last, end].join(" ").trim();
+  }
+
+  function sequence(rows, degree) {
+    const start = "0\\longrightarrow", finish = "\\longrightarrow 0";
+    if (degree == null) {
+      return rows.map(({dims}, k) => degreeRow(dims, k, k === 0 ? start : "",
+        k === rows.length - 1 ? finish : arrow(2, k) + "{}"));
+    }
+    if (degree > rows.length) {
+      return [start + " " + term("0", "H^{" + degree + "}(X)") + " " + finish];
+    }
+    const lines = [];
+    if (degree > 0) {
+      const k = degree - 1;
+      const [, middle, last] = terms(rows[k].dims, k);
+      lines.push(["\\cdots\\longrightarrow", middle, arrow(1, k), last, arrow(2, k) + "{}"].join(" "));
+    }
+    const dims = rows[degree]?.dims || [0, 0, 0, 0];
+    lines.push(degreeRow(dims, degree, degree === 0 ? start : "",
+      degree >= rows.length - 1 ? finish : "\\longrightarrow\\cdots"));
+    return lines;
+  }
+
+  function summary(rows, spaceTex, degree) {
+    const exponent = degree == null ? "p" : String(degree);
+    const lhs = spaceTex ? "H^{" + exponent + "}_{\\mathrm{dR}}(" + spaceTex + ")" :
+      (degree == null ? "H^p" : "H^{" + exponent + "}") + "(X;" + R + ")";
+    if (degree != null) return lhs + "\\cong " + space(rows[degree]?.dims[0] || 0);
     const degrees = new Map();
     rows.forEach(({dims: [n]}, k) => {
       if (!n) return;
@@ -80,8 +107,10 @@ const MVExport = (() => {
     });
   }
 
-  function blocks(result, {matrices = false, spaceTex, spaceText} = {}) {
-    const rows = sequence(result.rows);
+  function blocks(result, {matrices = false, spaceTex, spaceText, degree} = {}) {
+    if (degree != null && (!Number.isSafeInteger(degree) || degree < 0))
+      throw new RangeError("Use a nonnegative integer for the degree.");
+    const rows = sequence(result.rows, degree);
     // spaceTex and spaceText come only from known manifold presets.
     const named = spaceTex && spaceText;
     const cover = named
@@ -92,24 +121,34 @@ const MVExport = (() => {
     const output = [
       cover,
       math("\\begin{gathered}\n" + rows.join(" \\\\\n") + "\n\\end{gathered}"),
-      math(summary(result.rows, named ? spaceTex : null))
+      math(summary(result.rows, named ? spaceTex : null, degree))
     ];
     if (!named) output.push(text("If X triangulates a smooth manifold M, these are also the de Rham groups of M.",
                                  "If \\(X\\) triangulates a smooth manifold \\(M\\), then \\(H^p_{\\mathrm{dR}}(M)\\cong H^p(X;\\mathbb{R})\\)."));
-    if (!matrices) return output;
+    if (!matrices || degree > result.rows.length) return output;
     output.push(text("The restriction pair r uses U before V. The map s subtracts the V restriction from the U restriction. Matrices act on columns. For large matrices only nonzero entries are listed."));
     output.push(text("The basis consists of the classes of the cocycles z below. Within each piece and degree, εᵢ is dual to the i-th simplex in lexicographic order, starting at 1. Each simplex is oriented by increasing vertex label.",
                      "The basis consists of the classes of the cocycles \\(z\\) below. Within each piece and degree, \\(\\epsilon_i\\) is dual to the \\(i\\)-th simplex in lexicographic order, starting at 1. Each simplex is oriented by increasing vertex label."));
     result.rows.forEach((row, k) => {
+      const incoming = degree != null && k === degree - 1;
+      if (degree != null && k !== degree && !incoming) return;
       const [, u, v, w] = row.dims;
       const heights = [u + v, w, result.rows[k+1]?.dims[0] || 0];
-      for (const [symbol, prop] of spaces) output.push(...basisBlocks(result[prop], k, symbol));
+      for (const [symbol, prop] of spaces) {
+        if (!incoming || symbol !== "X") output.push(...basisBlocks(result[prop], k, symbol));
+      }
       row.maps.forEach((columns, i) => {
-        if (i !== 2 || k+1 < result.rows.length) {
+        const shown = degree == null ? i !== 2 || k+1 < result.rows.length :
+          incoming ? i !== 0 : i !== 2;
+        if (shown) {
           output.push(...matrixBlocks(columns, heights[i], arrows[i] + "^{" + k + "}"));
         }
       });
     });
+    if (degree === result.rows.length) {
+      // The final nonempty cochain degree can still map into this zero group.
+      for (const name of arrows.slice(0, 2)) output.push(...matrixBlocks([], 0, name + "^{" + degree + "}"));
+    }
     return output;
   }
 
@@ -128,3 +167,5 @@ const MVExport = (() => {
 
   return {blocks, fragment, document: documentSource};
 })();
+
+if (typeof module !== "undefined" && module.exports) module.exports = MVExport;
