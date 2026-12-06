@@ -1,18 +1,7 @@
 "use strict";
 
 const byId = id => document.getElementById(id);
-function sphere(dimension) {
-  // The boundary of a (dimension + 1)-simplex, split along one facet.
-  const vertices = Array.from({length: dimension + 2}, (_, i) => i);
-  const facets = vertices.map(v => vertices.filter(w => v !== w));
-  return [[facets.pop()], facets];
-}
-const examples = {
-  s1: {pieces: [[[0,1],[1,2]], [[2,3],[0,3]]], spaceTex: "S^1", spaceText: "S¹"},
-  s2: {pieces: sphere(2), spaceTex: "S^2", spaceText: "S²"},
-  s3: {pieces: sphere(3), spaceTex: "S^3", spaceText: "S³"},
-  disk: {pieces: [[[0,1,2]], [[0,2,3]]], spaceTex: "D^2", spaceText: "D²"}
-};
+let customDraft = null;
 let result = null;
 let version = 0;
 const options = () => ({...examples[byId("example").value], matrices: byId("matrices").checked});
@@ -96,24 +85,56 @@ async function compile() {
     }
     byId("paper").replaceChildren(paper);
     byId("png").disabled = byId("print").disabled = false;
-    byId("status").textContent = "";
+    const chi = computed.X.groups.reduce((sum, g, k) => sum + (k % 2 ? -g.length : g.length), 0);
+    const filter = byId("chi").value.trim();
+    byId("status").textContent = "Computed χ(X) = " + chi + "." +
+      (filter && Number(filter) !== chi ? " The shape filter is set to " + filter + "." : "");
   } catch (error) {
     if (revision !== version) return;
     byId("status").className = "error";
     byId("status").textContent = error.message;
   }
 }
-function loadExample() {
-  const example = examples[byId("example").value];
-  if (!example) { clearOutput("Edit either piece, then choose Compute."); return; }
-  ["u","v"].forEach((id,i)=>byId(id).value = JSON.stringify(example.pieces[i]));
-  compile();
+function filterShapes() {
+  const filter = byId("chi").value.trim();
+  const valid = !filter || (/^[+-]?\d+$/.test(filter) && Number.isSafeInteger(Number(filter)));
+  const matches = Object.entries(examples).filter(([, shape]) =>
+    valid && (!filter || shape.chi === Number(filter)));
+  const selector = byId("example");
+  selector.replaceChildren(new Option("Choose a shape…", ""));
+  for (const [id, shape] of matches) selector.add(new Option(shape.label, id));
+  selector.add(new Option("Custom cover", "custom"));
+  byId("filter-note").textContent = !valid ? "Enter a whole number, or clear χ to see all examples." :
+    !filter ? "Leave χ blank for all examples, or choose Custom cover to enter your own space." :
+    matches.length ? matches.length + (matches.length === 1 ? " built-in shape has" : " built-in shapes have") +
+      " χ = " + Number(filter) + ". Choose one or enter a custom cover." :
+    "No built-in shape has χ = " + Number(filter) + ". You can still enter a custom cover.";
+  selectCover();
 }
-byId("example").onchange = loadExample;
+
+function selectCover() {
+  const id = byId("example").value;
+  const shape = examples[id];
+  const inputs = ["u","v"].map(byId);
+  const values = shape ? shape.pieces.map(piece => JSON.stringify(piece)) :
+    id === "custom" ? customDraft || inputs.map(input => input.value) : ["", ""];
+  inputs.forEach((input, i) => {
+    input.disabled = !id;
+    input.value = values[i];
+  });
+  byId("compile").disabled = !id;
+  byId("cover-note").textContent = shape ? shape.coverNote : "";
+  clearOutput();
+}
+
+byId("chi").oninput = filterShapes;
+byId("example").onchange = selectCover;
 byId("compile").onclick = compile;
 byId("matrices").onchange = () => { if (result) compile(); };
 for (const id of ["u","v"]) byId(id).oninput = () => {
   byId("example").value = "custom";
+  byId("cover-note").textContent = "";
+  customDraft = [byId("u").value, byId("v").value];
   clearOutput("Choose Compute to update the result.");
 };
 byId("copy").onclick = async () => {
@@ -140,4 +161,7 @@ byId("png").onclick = async () => {
   catch (error) { if (revision === version) byId("image-status").textContent = error.message; }
 };
 byId("print").onclick = () => window.print();
-loadExample();
+filterShapes();
+byId("example").value = "s3";
+selectCover();
+compile();

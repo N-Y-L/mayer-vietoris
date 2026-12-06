@@ -116,3 +116,62 @@ test("malformed input and size limits produce errors", () => {
     JSON.stringify(Array.from({length:451}, (_, i) => [i]))])
     assert.throws(() => compute("[]", input));
 });
+
+const catalog = require("./catalog.js");
+
+const surfaceBetti = {s2: [1,0,1], torus: [1,2,1], klein: [1,1,0], rp2: [1,0,0]};
+for (let g = 2; g <= 5; g++) surfaceBetti["orientable" + g] = [1, 2*g, 1];
+for (let k = 3; k <= 10; k++) surfaceBetti["nonorientable" + k] = [1, k-1, 0];
+
+test("catalog Euler characteristics agree with face counts and known Betti numbers", () => {
+  const betti = {...surfaceBetti, s1: [1,1], s3: [1,0,0,1], disk: [1,0,0]};
+  assert.deepEqual(Object.keys(catalog).sort(), Object.keys(betti).sort());
+  for (const [key, degrees] of Object.entries(betti)) {
+    const example = catalog[key];
+    assert.ok(example, key);
+    const {X, rows} = check(...example.pieces, degrees);
+    if (/^(non)?orientable/.test(key)) {
+      // A disk and a once-punctured surface intersect in their boundary circle.
+      assert.deepEqual(rows.map(row => row.dims.slice(1)),
+        [[1,1,1], [0,2-example.chi,1], [0,0,0]], key);
+    }
+    const alternatingSum = counts => counts.reduce((sum, n, k) => sum + (k % 2 ? -n : n), 0);
+    assert.equal(example.chi, alternatingSum(degrees), key);
+    assert.equal(example.chi, alternatingSum(X.groups.map(faces => faces.length)), key);
+  }
+});
+
+test("each closed surface preset has a single cycle as the link of every vertex", () => {
+  for (const key of Object.keys(surfaceBetti)) {
+    const facets = catalog[key].pieces.flat();
+    const vertices = new Set(facets.flat());
+    for (const v of vertices) {
+      const link = new Map();
+      for (const triangle of facets.filter(f => f.includes(v))) {
+        assert.equal(triangle.length, 3);
+        const [a,b] = triangle.filter(i => i !== v);
+        for (const [x,y] of [[a,b],[b,a]]) {
+          if (!link.has(x)) link.set(x, new Set());
+          link.get(x).add(y);
+        }
+      }
+      for (const neighbors of link.values()) assert.equal(neighbors.size, 2, key);
+      const visited = new Set(), queue = [link.keys().next().value];
+      while (queue.length) {
+        const x = queue.pop();
+        if (visited.has(x)) continue;
+        visited.add(x);
+        queue.push(...link.get(x));
+      }
+      assert.equal(visited.size, link.size, key);
+    }
+  }
+});
+
+test("the two annular covers at χ = 0 have different degree-one restriction maps", () => {
+  for (const [key, rank] of [["torus", 1], ["klein", 2]]) {
+    const {rows} = check(...catalog[key].pieces);
+    assert.deepEqual(rows.map(row => row.dims.slice(1)), [[1,1,2], [1,1,2], [0,0,0]]);
+    assert.equal(matrixRank(dense(rows[1].maps[1], 2)), rank);
+  }
+});

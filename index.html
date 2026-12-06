@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compute a real Mayer–Vietoris sequence from two simplicial complexes. Download the typeset sequence or copy its LaTeX.">
+<meta name="description" content="Compute the Mayer–Vietoris sequence over the real numbers from two simplicial complexes. Download the typeset sequence or copy its LaTeX.">
 <title>Mayer–Vietoris calculator</title>
 <link rel="stylesheet" href="style.css">
 <script>window.MathJax = {startup:{typeset:false}, svg:{fontCache:"none"}, options:{enableMenu:false}};</script>
 <script defer src="vendor/tex-svg.js"></script>
 <script defer src="mv.js"></script>
+<script defer src="catalog.js"></script>
 <script defer src="export.js"></script>
 <script defer src="image.js"></script>
 <script defer src="app.js"></script>
@@ -17,17 +18,16 @@
 <nav aria-label="Sections"><a href="#cover">Cover</a> · <a href="#result">Result</a> · <a href="#source">LaTeX</a> · <a href="https://github.com/N-Y-L/mayer-vietoris">Repository</a></nav>
 <main>
 <h1>Mayer–Vietoris calculator</h1>
-<p>Choose a space or enter two triangulated pieces to compute their exact sequence over ℝ.</p>
+<p>Choose a space, review its cover, and compute the Mayer–Vietoris sequence over ℝ.</p>
 <section id="cover">
 <h2>Cover</h2>
-<label for="example">Example</label>
-<select id="example">
-<option value="s1">Circle (S¹)</option>
-<option value="s2">Sphere (S²)</option>
-<option selected value="s3">3-sphere (S³)</option>
-<option value="disk">Disk (D²)</option>
-<option value="custom">Custom cover</option>
-</select>
+<div class="controls">
+<label for="chi">Euler characteristic χ</label>
+<input id="chi" type="text" size="5" placeholder="Any" autocomplete="off" spellcheck="false" aria-describedby="filter-note">
+<label for="example">Shape</label><select id="example"></select>
+</div>
+<p class="help" id="filter-note" aria-live="polite"></p>
+<p id="cover-note"></p>
 <p class="help" id="input-help">List each piece’s maximal simplices by vertex number. Shared labels determine the overlap. All faces are included automatically.</p>
 <div class="inputs"><label>U<textarea id="u" rows="2" aria-describedby="input-help" spellcheck="false"></textarea></label><label>V<textarea id="v" rows="2" aria-describedby="input-help" spellcheck="false"></textarea></label></div>
 <div class="controls"><button id="compile" type="button">Compute</button> <label><input id="matrices" type="checkbox"> Include map matrices and bases</label></div>
