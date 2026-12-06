@@ -119,7 +119,7 @@ test("malformed input and size limits produce errors", () => {
 
 const catalog = require("./catalog.js");
 
-const surfaceBetti = {s2: [1,0,1], torus: [1,2,1], klein: [1,1,0], rp2: [1,0,0]};
+const surfaceBetti = {s2: [1,0,1], twoSpheres: [2,0,2], torus: [1,2,1], klein: [1,1,0], rp2: [1,0,0]};
 for (let g = 2; g <= 5; g++) surfaceBetti["orientable" + g] = [1, 2*g, 1];
 for (let k = 3; k <= 10; k++) surfaceBetti["nonorientable" + k] = [1, k-1, 0];
 
@@ -174,4 +174,12 @@ test("the two annular covers at χ = 0 have different degree-one restriction map
     assert.deepEqual(rows.map(row => row.dims.slice(1)), [[1,1,2], [1,1,2], [0,0,0]]);
     assert.equal(matrixRank(dense(rows[1].maps[1], 2)), rank);
   }
+});
+
+test("χ = 4 gives two sphere components and an empty overlap", () => {
+  const {chi, pieces} = catalog.twoSpheres;
+  assert.equal(chi, 4);
+  const {I, rows} = check(...pieces, [2,0,2]);
+  assert.equal(I.groups.flat().length, 0);
+  assert.deepEqual(rows.map(row => row.dims), [[2,1,1,0], [0,0,0,0], [2,1,1,0]]);
 });

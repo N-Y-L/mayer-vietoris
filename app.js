@@ -1,6 +1,10 @@
 "use strict";
 
 const byId = id => document.getElementById(id);
+// The cover menus and LaTeX source work while the typesetter is loading.
+const scriptsLoaded = new Promise(resolve => {
+  document.addEventListener("DOMContentLoaded", resolve, {once: true});
+});
 let customDraft = null;
 let result = null;
 let version = 0;
@@ -67,6 +71,8 @@ async function compile() {
     result = computed;
     byId("copy").disabled = byId("download").disabled = false;
     drawCover(computed);
+    await scriptsLoaded;
+    if (!window.MathJax?.startup?.promise) throw Error("Could not load the equation renderer. The LaTeX source is available below.");
     await MathJax.startup.promise;
     if (revision !== version) return;
     const paper = document.createDocumentFragment();
@@ -96,19 +102,17 @@ async function compile() {
   }
 }
 function filterShapes() {
-  const filter = byId("chi").value.trim();
-  const valid = !filter || (/^[+-]?\d+$/.test(filter) && Number.isSafeInteger(Number(filter)));
+  const filter = byId("chi").value;
   const matches = Object.entries(examples).filter(([, shape]) =>
-    valid && (!filter || shape.chi === Number(filter)));
+    filter === "" || shape.chi === Number(filter));
   const selector = byId("example");
   selector.replaceChildren(new Option("Choose a shape…", ""));
   for (const [id, shape] of matches) selector.add(new Option(shape.label, id));
   selector.add(new Option("Custom cover", "custom"));
-  byId("filter-note").textContent = !valid ? "Enter a whole number, or clear χ to see all examples." :
-    !filter ? "Leave χ blank for all examples, or choose Custom cover to enter your own space." :
-    matches.length ? matches.length + (matches.length === 1 ? " built-in shape has" : " built-in shapes have") +
-      " χ = " + Number(filter) + ". Choose one or enter a custom cover." :
-    "No built-in shape has χ = " + Number(filter) + ". You can still enter a custom cover.";
+  if (matches.length === 1) selector.value = matches[0][0];
+  byId("filter-note").textContent = matches.length === 1
+    ? "One built-in shape has this χ. Review its cover and choose Compute."
+    : "Choose a built-in shape, or select Custom cover to enter your own.";
   selectCover();
 }
 
@@ -127,7 +131,11 @@ function selectCover() {
   clearOutput();
 }
 
-byId("chi").oninput = filterShapes;
+const characteristics = [...new Set(Object.values(examples).map(shape => shape.chi))];
+for (const chi of characteristics.sort((a, b) => a - b)) {
+  byId("chi").add(new Option(String(chi), String(chi)));
+}
+byId("chi").onchange = filterShapes;
 byId("example").onchange = selectCover;
 byId("compile").onclick = compile;
 byId("matrices").onchange = () => { if (result) compile(); };

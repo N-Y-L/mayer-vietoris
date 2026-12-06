@@ -28,12 +28,16 @@ const examples = (() => {
 
   const projective = ["123","124","135","146","156","236","245","256","345","346"]
     .map(s => [...s].map(Number));
+  const tetrahedronBoundary = sphere(2).flat();
   const catalog = {
     s1: {label: "Circle (S¹)", spaceTex: "S^1", spaceText: "S¹",
       pieces: [[[0,1],[1,2]], [[2,3],[0,3]]],
       coverNote: "Two arcs meet at their two endpoints."},
     s2: {label: "Sphere (S²)", spaceTex: "S^2", spaceText: "S²",
       pieces: sphere(2), coverNote: "Two disks meet along their boundary circle."},
+    twoSpheres: {label: "Two disjoint spheres (S² ⊔ S²)", spaceTex: "S^2\\sqcup S^2", spaceText: "S² ⊔ S²",
+      pieces: [tetrahedronBoundary, tetrahedronBoundary.map(face => face.map(v => v + 4))],
+      coverNote: "U and V are the two sphere components. Their intersection is empty."},
     s3: {label: "3-sphere (S³)", spaceTex: "S^3", spaceText: "S³",
       pieces: sphere(3), coverNote: "Two 3-balls meet along their boundary 2-sphere."},
     disk: {label: "Disk (D²)", spaceTex: "D^2", spaceText: "D²",

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compute the Mayer–Vietoris sequence over the real numbers from two simplicial complexes. Download the typeset sequence or copy its LaTeX.">
 <title>Mayer–Vietoris calculator</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=54044e6214">
 <script>window.MathJax = {startup:{typeset:false}, svg:{fontCache:"none"}, options:{enableMenu:false}};</script>
-<script defer src="vendor/tex-svg.js"></script>
 <script defer src="mv.js"></script>
-<script defer src="catalog.js"></script>
+<script defer src="catalog.js?v=04fe10ce75"></script>
 <script defer src="export.js"></script>
 <script defer src="image.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=737df2168c"></script>
+<script defer src="vendor/tex-svg.js"></script>
 </head>
 <body>
 <nav aria-label="Sections"><a href="#cover">Cover</a> · <a href="#result">Result</a> · <a href="#source">LaTeX</a> · <a href="https://github.com/N-Y-L/mayer-vietoris">Repository</a></nav>
@@ -23,9 +23,10 @@
 <h2>Cover</h2>
 <div class="controls">
 <label for="chi">Euler characteristic χ</label>
-<input id="chi" type="text" size="5" placeholder="Any" autocomplete="off" spellcheck="false" aria-describedby="filter-note">
-<label for="example">Shape</label><select id="example"></select>
+<select id="chi" aria-describedby="filter-note"><option value="">All</option></select>
+<label for="example">Shape</label><select id="example"><option value="">Loading shapes…</option></select>
 </div>
+<noscript><p>Enable JavaScript to load the shapes and compute the sequence.</p></noscript>
 <p class="help" id="filter-note" aria-live="polite"></p>
 <p id="cover-note"></p>
 <p class="help" id="input-help">List each piece’s maximal simplices by vertex number. Shared labels determine the overlap. All faces are included automatically.</p>
