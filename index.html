@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compute the Mayer–Vietoris sequence over the real numbers from two simplicial complexes. Download the typeset sequence or copy its LaTeX.">
 <title>Mayer–Vietoris calculator</title>
-<link rel="stylesheet" href="style.css?v=2b52d742ce">
+<link rel="stylesheet" href="style.css?v=e88779cccd">
 <script>window.MathJax = {startup:{typeset:false}, svg:{fontCache:"none"}, options:{enableMenu:false}};</script>
 <script defer src="mv.js"></script>
 <script defer src="catalog.js?v=04fe10ce75"></script>
@@ -28,7 +28,10 @@
 <select id="chi" aria-describedby="filter-note"><option value="">All</option></select></label>
 <label>Shape
 <select id="example"><option value="">Loading shapes…</option></select></label>
+<label><span>Degree <i>p</i></span>
+<input id="degree" type="text" inputmode="numeric" size="5" placeholder="All" autocomplete="off" spellcheck="false" aria-describedby="degree-error"></label>
 </div>
+<p id="degree-error" class="error" aria-live="polite"></p>
 <noscript><p>Enable JavaScript to load the shapes and compute the sequence.</p></noscript>
 <p class="help" id="filter-note" aria-live="polite"></p>
 <p id="cover-note"></p>
@@ -38,10 +41,7 @@
 <p id="status" aria-live="polite"></p>
 <details id="coverDetails"><summary>View triangulation</summary><figure><svg id="drawing" viewBox="0 0 400 220" role="img" aria-label="Projection of the vertices, edges, and triangles of the cover"></svg><figcaption><span class="u">U only</span> · <span class="v">V only</span> · <span class="w">Overlap</span> · <span id="caption"></span></figcaption></figure></details>
 </section>
-<section id="result"><div class="result-heading"><h2>Result</h2>
-<label for="degree">Degree <i>p</i></label><input id="degree" type="text" inputmode="numeric" size="5" placeholder="All" autocomplete="off" spellcheck="false" aria-describedby="degree-error">
-</div>
-<p id="degree-error" class="error" aria-live="polite"></p>
+<section id="result"><h2>Result</h2>
 <div id="paper"></div>
 <div class="controls"><button id="png" disabled>Download PNG</button> <button id="print" disabled>Print / Save PDF</button></div>
 <p id="image-status" role="status"></p></section>

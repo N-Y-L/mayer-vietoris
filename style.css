@@ -10,8 +10,8 @@ button, select { font: 15px Arial, sans-serif; padding: 3px 7px; }
 button, select, summary { cursor: pointer; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin: .5em 0; }
 .help, figcaption, footer { font-size: .9em; }
-.selectors { display: flex; align-items: end; gap: 1em; margin: .6em 0; }
-.selectors label { display: grid; gap: .2em; min-width: 0; font-size: .9em; }
+.selectors { display: flex; flex-wrap: wrap; align-items: end; gap: 1em; margin: .6em 0; }
+.selectors label { display: grid; gap: .2em; min-width: 0; max-width: 100%; font-size: .9em; }
 .selectors label:first-child { flex: none; }
 .selectors select { width: fit-content; max-width: 100%; }
 .inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8em; }
@@ -19,9 +19,6 @@ button, select, summary { cursor: pointer; }
 textarea { display: block; box-sizing: border-box; width: 100%; margin: .2em 0; font: 14px/1.4 monospace; padding: 5px; resize: vertical; }
 #cover, #result, #source { min-width: 0; }
 #source { border-top: 1px solid #aaa; margin-top: 1em; padding-top: .7em; }
-.result-heading { display: flex; align-items: baseline; gap: .45em; margin: 1.275em 0 .45em; }
-.result-heading h2 { margin: 0 auto 0 0; }
-.result-heading label { font-size: .9em; }
 #degree { font: 15px Arial, sans-serif; padding: 3px 5px; }
 #degree-error:empty { display: none; }
 .section-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .25em 1em; }
@@ -54,7 +51,7 @@ footer { border-top: 1px solid #aaa; margin-top: 1.5em; padding-top: .7em; }
 @media screen and (max-width: 600px) {
   body { margin-block: 15px; font-size: 17px; }
   h1 { font-size: 1.7em; }
-  .selectors { flex-wrap: wrap; gap: .45em 1em; }
+  .selectors { gap: .45em 1em; }
   .inputs { grid-template-columns: 1fr; gap: .15em; }
 }
 @media print {
